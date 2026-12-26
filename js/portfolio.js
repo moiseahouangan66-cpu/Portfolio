@@ -116,48 +116,68 @@ function lancer3D() {
   plaque(3.4, 2.24, .05, .12, metal, 0, 1.12, -.05, capot);
   plaque(3.3, 2.14, .012, .09, noir, 0, 1.12, -.012, capot);                            // cadre de l'écran
   const webcam = new THREE.Mesh(new THREE.CircleGeometry(.018, 16), new THREE.MeshBasicMaterial({ color: 0x2b3a55 })); webcam.position.set(0, 2.145, .01); capot.add(webcam);
+  // ----- Les trois écrans : une demande de visite sur Le Havre Bénin (exemple) -----
+  const BLEU = '#8FB0F0', VERT = '#7FC8B4', DORE = '#D8B26A', CLAIR = '#F1EEE7', GRIS = '#9CA4B4';
+  const police = (taille, gras) => (gras ? '700 ' : '500 ') + taille + 'px Manrope, sans-serif';
+  // Texte [français, anglais] placé en x, y
+  function ecrire(g, textes, x, y, taille, couleur, gras) {
+    g.fillStyle = couleur; g.font = police(taille, gras); g.fillText(textes[anglais ? 1 : 0], x, y);
+  }
+  // Rectangle arrondi plein
+  function bloc(g, x, y, w, h, r, couleur) {
+    g.fillStyle = couleur; g.beginPath();
+    g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.fill();
+  }
   // Dessine une couche sur une image 2D qui sert de surface à un panneau
-  function panneau(cle, titre, dessin) {
+  function panneau(couleur, dessin) {
     const c = document.createElement('canvas'); c.width = 1024; c.height = 640; const g = c.getContext('2d');
     const peindre = () => {
-    const css = getComputedStyle(racine), couleur = css.getPropertyValue(cle === 'data' ? '--data' : cle === 'back' ? '--back' : '--front').trim();
-    g.clearRect(0, 0, 1024, 640);
-    g.fillStyle = '#10151b'; g.fillRect(0, 0, 1024, 640); g.strokeStyle = couleur; g.lineWidth = 14; g.strokeRect(7, 7, 1010, 626);
-    g.fillStyle = couleur; g.font = '700 46px sans-serif'; g.fillText(titre[anglais ? 1 : 0], 48, 84); dessin(g, couleur);
+      g.fillStyle = '#10151b'; g.fillRect(0, 0, 1024, 640);
+      g.strokeStyle = couleur; g.lineWidth = 14; g.strokeRect(7, 7, 1010, 626);
+      ecrire(g, ['Le Havre Bénin', 'Le Havre Bénin'], 48, 82, 40, couleur, true);
+      bloc(g, 802, 44, 174, 54, 27, '#262E3F'); ecrire(g, ['Exemple', 'Example'], 826, 82, 32, CLAIR, false);
+      dessin(g);
     };
     peindre();
     const t = new THREE.CanvasTexture(c); t.anisotropy = 4;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(3.14, 1.96), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide, transparent: true }));
     m.position.set(0, 1.1, .02); capot.add(m);
-    // Repeint le panneau quand l'identité, le thème ou la langue change
+    // Repeint le panneau quand les polices sont chargées ou que le thème change
     addEventListener('identite', () => { peindre(); t.needsUpdate = true; });
     return m;
   }
-  const donnees = panneau('data', ['ce qu\'il retient', 'what it remembers'], (g, c) => {
-    (anglais ? ['accounts', 'homes', 'photos'] : ['comptes', 'logements', 'photos']).forEach((nom, i) => {
-      const x = 48 + i * 320; g.strokeStyle = c; g.lineWidth = 4; g.strokeRect(x, 160, 280, 360);
-      g.fillStyle = c; g.fillRect(x, 160, 280, 70); g.fillStyle = '#10151b'; g.font = '600 30px monospace'; g.fillText(nom, x + 18, 206);
-      g.fillStyle = '#dbe3ea'; for (let k = 0; k < 4; k++) g.fillRect(x + 22, 272 + k * 60, 200 - (k % 2) * 60, 14);
+  // 1. La fiche du logement et la demande de visite
+  const front = panneau(BLEU, g => {
+    bloc(g, 48, 130, 340, 300, 18, '#1d2638');
+    g.fillStyle = BLEU; g.beginPath(); g.moveTo(218, 180); g.lineTo(338, 272); g.lineTo(98, 272); g.fill();   // toit
+    g.fillRect(128, 272, 180, 110); g.fillStyle = '#10151b'; g.fillRect(193, 310, 50, 72);                      // murs et porte
+    ecrire(g, ['Chambre salon', 'One-bedroom'], 424, 192, 62, CLAIR, true);
+    ecrire(g, ['Cotonou', 'Cotonou'], 424, 254, 44, GRIS);
+    ecrire(g, ['Visite souhaitée', 'Preferred visit'], 424, 342, 40, GRIS);
+    ecrire(g, ['Samedi, 10 h', 'Saturday, 10 am'], 424, 408, 54, CLAIR, true);
+    bloc(g, 48, 478, 928, 120, 60, BLEU);
+    g.textAlign = 'center'; ecrire(g, ['Demander une visite', 'Request a visit'], 512, 556, 54, '#10151b', true); g.textAlign = 'left';
+  });
+  // 2. Ce qui se passe après le clic
+  const back = panneau(VERT, g => {
+    [['Ticket de visite réglé', 'Visit ticket paid'], ['Propriétaire prévenu', 'Owner notified'], ['Visite confirmée', 'Visit confirmed']].forEach((texte, i) => {
+      const y = 215 + i * 150;
+      if (i < 2) { g.fillStyle = VERT; g.fillRect(105, y + 45, 8, 60); }
+      g.fillStyle = VERT; g.beginPath(); g.arc(109, y, 46, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = '#10151b'; g.lineWidth = 11; g.beginPath(); g.moveTo(86, y + 2); g.lineTo(103, y + 19); g.lineTo(134, y - 17); g.stroke();   // coche
+      ecrire(g, texte, 195, y + 22, 62, CLAIR, true);
     });
   });
-  const back = panneau('back', ['ce qui le fait marcher', 'what makes it work'], (g, c) => {
-    const pas = anglais ? ['You ask', 'It checks', 'It answers'] : ['Vous demandez', 'Il vérifie', 'Il répond'];
-    g.font = '700 34px sans-serif';
-    pas.forEach((t, i) => {
-      g.strokeStyle = c; g.lineWidth = 4; g.strokeRect(48 + i * 328, 270, 268, 150);
-      g.fillStyle = '#dbe3ea'; g.fillText(t, 62 + i * 328, 357);
-      if (i < 2) { g.fillStyle = c; g.fillRect(324 + i * 328, 341, 44, 8); }
+  // 3. Le dossier gardé par la plateforme
+  const donnees = panneau(DORE, g => {
+    [[['Logement', 'Home'], ['Chambre salon', 'One-bedroom']], [['Visite', 'Visit'], ['Samedi, 10 h', 'Saturday, 10 am']],
+     [['Statut', 'Status'], ['Confirmée', 'Confirmed']], [['Ensuite', 'Next'], ['Bail et loyers', 'Lease and rent']]].forEach((ligne, i) => {
+      const y = 130 + i * 122;
+      bloc(g, 48, y, 928, 104, 14, '#1b2230');
+      ecrire(g, ligne[0], 80, y + 68, 44, GRIS);
+      ecrire(g, ligne[1], 400, y + 70, 54, i === 2 ? DORE : CLAIR, true);
     });
-  });
-  const vrai = new Image();
-  vrai.onload = () => dispatchEvent(new Event('identite'));
-  vrai.loading = 'eager';
-  vrai.src = document.querySelector('.vues img').getAttribute('src');
-  const front = panneau('front', ['ce que vous voyez', 'what you see'], (g, c) => {
-    if (vrai.complete && vrai.width) { g.drawImage(vrai, 14, 14, 996, 612); return; }   // vraie capture du site Go Fruits
-    g.fillStyle = '#dbe3ea'; g.fillRect(48, 130, 520, 46); g.fillRect(48, 196, 380, 46);
-    g.fillStyle = c; g.fillRect(48, 280, 230, 70); g.fillStyle = '#26303a';
-    g.fillRect(620, 130, 356, 220); for (let i = 0; i < 3; i++) g.fillRect(48 + i * 316, 390, 296, 200);
   });
   const couches = [donnees, back, front];
   const doux = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
@@ -172,8 +192,14 @@ function lancer3D() {
     const actif = p < .46 ? 2 : p < .72 ? 1 : 0;
     capot.rotation.x = -.28 + (1 - ouvre) * .35 + .28 * eclate;
     couches.forEach((m, i) => {
-      m.position.set((i - 1) * (large ? -.7 : -.34) * eclate, 1.1 + (i - 1) * .34 * eclate, .02 + i * .004 + i * 1.05 * eclate); // écart entre les couches
-      m.material.opacity = eclate < .6 || i === actif || p < .18 ? 1 : .3;
+      const rang = (i - actif + 3) % 3;                       // 0 : au premier plan, 1 et 2 : en retrait
+      const avant = [1.9, 1.1, .45][rang];                    // profondeur de chaque rang
+      const cible = new THREE.Vector3(rang * (large ? -.42 : -.16) * eclate, 1.1 + rang * .3 * eclate, .02 + i * .004 + avant * eclate);
+      m.position.lerp(cible, .14);                            // vitesse de l'échange entre les écrans : .14
+      m.scale.setScalar(1 + (rang === 0 && !large ? .16 * eclate : 0));   // écran agrandi sur téléphone : .16
+      const voile = rang === 0 || eclate < .6 ? 1 : rang === 1 ? .2 : .1;  // effacement des écrans en retrait
+      m.material.opacity += (voile - m.material.opacity) * .14;
+      m.material.depthWrite = rang === 0;
       m.visible = i === 2 || eclate > .01;
     });
     pc.rotation.y = -.42 - .18 * eclate + (calme ? 0 : sx * .22 + Math.sin(temps / 2400) * .03);

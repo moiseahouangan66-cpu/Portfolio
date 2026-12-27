@@ -230,14 +230,115 @@ a.mini {
   text-decoration: none;
 }
 
+/* Bouton du menu, visible sur téléphone seulement */
+#menu {
+  display: none;
+}
+
+#menu svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
 @media (max-width: 760px) {
+  header .w {
+    gap: 8px;
+  }
+
+  #menu {
+    display: block;
+  }
+
   header nav {
     display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    gap: 0;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 18px 30px rgb(0 0 0 / .25);
+    padding: 4px 16px 10px;
+    font-size: 1.05rem;
+  }
+
+  header nav.ouvert {
+    display: flex;
+    animation: menu .22s ease-out;  /* durée d'ouverture du menu */
+  }
+
+  header nav a {
+    color: var(--fg);
+    padding-block: 12px;  /* hauteur de chaque ligne, pour le doigt */
+    border-top: 1px solid var(--line);
+  }
+
+  header nav a:first-child {
+    border-top: 0;
+  }
+
+  .marque {
+    gap: 8px;
   }
 
   .marque span {
-    font-size: .95rem;
+    font-size: .9rem;
   }
+}
+
+/* Animation du menu : il descend de 6px en apparaissant */
+@keyframes menu {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+
+
+/* ==========================================================
+   TITRES ET MOUVEMENTS DISCRETS
+   ========================================================== */
+
+/* Petit repère doré au-dessus des titres de section */
+section > .w > h2::before {
+  content: "";
+  display: block;
+  width: 36px;   /* longueur du repère */
+  height: 3px;
+  border-radius: 3px;
+  background: var(--or);
+  margin-bottom: 16px;
+}
+
+section > .w > h2 {
+  margin-bottom: 32px;  /* air sous le titre */
+  letter-spacing: -.01em;
+}
+
+/* Apparition au défilement : .6s et 18px règlent sa douceur */
+.apparait {
+  transition: opacity .6s ease-out, translate .6s ease-out;
+}
+
+.apparait.attend {
+  opacity: 0;
+  translate: 0 18px;
+}
+
+/* Retour au toucher : le bouton s'enfonce un peu */
+.btn:active,
+.mini:active,
+.wa:active {
+  scale: .96;
+}
+
+.btn,
+.mini {
+  transition: scale .12s;
+  -webkit-tap-highlight-color: transparent;
 }
 
 
@@ -246,7 +347,7 @@ a.mini {
    ========================================================== */
 
 #accueil {
-  height: 340vh;  /* durée du défilement qui ouvre l'ordinateur */
+  height: 600vh;  /* durée du défilement : ouverture puis défilé des projets */
   padding: 0;
 }
 
@@ -317,7 +418,51 @@ a.mini {
 
 .etape h2 {
   margin: 0;
-  color: var(--c);
+}
+
+/* Textes centrés : annonce en haut, puis légende sous l'écran pour chaque projet */
+.etape.haut,
+.etape.ecran {
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  translate: none;
+  text-align: center;
+  width: min(620px, calc(100% - 32px));
+}
+
+.etape.haut {
+  top: 20px;
+}
+
+.etape.ecran {
+  top: var(--sous, 70%);  /* calculé par le script selon la place de l'écran */
+  bottom: auto;
+}
+
+.etape.ecran h2 {
+  font-size: clamp(1.6rem, 3.4vw, 2.4rem);
+}
+
+.etape.ecran p {
+  margin: 6px 0 14px;
+  color: var(--muted);
+}
+
+.etape.ecran .bientot {
+  margin: 0;
+}
+
+/* Sur grand écran, la légende se place à gauche de l'écran de l'ordinateur */
+@media (min-width: 861px) {
+  .etape.ecran {
+    top: 50%;
+    translate: 0 -50%;
+    left: 16px;
+    margin: 0;
+    text-align: left;
+    width: 290px;
+  }
 }
 
 .actions {
@@ -337,29 +482,36 @@ a.mini {
   color: var(--muted);
 }
 
-/* Affichage de remplacement si la 3D ne fonctionne pas */
-.secours {
-  position: absolute;
-  right: 6%;
-  top: 25%;
-  width: 42%;
-  display: grid;
-  gap: 14px;
+/* Image fixe quand la 3D n'est pas affichée */
+#accueil.fixe {
+  height: auto;
 }
 
-.secours div {
-  border: 2px solid var(--c);
-  border-radius: 12px;
-  padding: 20px;
-  font-family: var(--code);
-  color: var(--c);
-  background: var(--surface);
+#accueil.fixe .indice {
+  display: none;
+}
+
+.secours {
+  position: absolute;
+  right: 5%;
+  top: 50%;
+  translate: 0 -50%;
+  width: 46%;
+  border: 8px solid #0d0f12;
+  border-radius: 14px;
+  box-shadow: 0 30px 60px rgb(0 0 0 / .35);
+}
+
+.secours img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 @media (max-width: 860px) {
-  .etape {
+  .etape:not(.haut, .ecran) {
     top: auto;
-    bottom: 36px;  /* distance entre le texte et le bas de l'écran */
+    bottom: 40px;  /* distance entre le texte et le bas de l'écran */
     translate: none;
   }
 
@@ -372,16 +524,7 @@ a.mini {
     right: 16px;
     width: auto;
     top: 20px;
-  }
-
-  .secours div {
-    padding: 12px;
-  }
-}
-
-@media (max-width: 760px) {
-  .indice {
-    display: none;
+    translate: none;
   }
 }
 

@@ -696,6 +696,43 @@ img.photo {
   overflow-wrap: anywhere;
 }
 
+/* WhatsApp et e-mail : icône, nom puis coordonnée */
+.coordonnees {
+  list-style: none;
+  padding: 0;
+  margin: 18px 0 0;
+  display: grid;
+  gap: 10px;
+}
+
+.coordonnees a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--fg);
+  text-decoration: none;
+  font-size: .93rem;
+  transition: border-color .25s, box-shadow .25s;  /* durée de la lueur au survol */
+}
+
+.coordonnees a:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 22px -6px var(--accent);
+}
+
+.coordonnees .ico {
+  flex: none;
+  color: var(--accent);
+}
+
+.coordonnees a > span {
+  min-width: 0;
+}
+
 form {
   display: grid;
   gap: 12px;  /* espace entre les champs */

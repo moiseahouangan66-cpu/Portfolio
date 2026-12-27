@@ -401,6 +401,16 @@ a.mini {
   box-shadow: 0 0 44px -14px color-mix(in srgb, var(--bleu) 55%, transparent);  /* 44px : étendue de la lueur */
 }
 
+/* Captures du projet principal ; 880px : largeur maximale */
+.phare .vues {
+  max-width: 880px;
+  margin: 22px auto 0;
+}
+
+.phare .vues img {
+  height: auto;
+}
+
 .couches {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

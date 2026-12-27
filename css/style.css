@@ -533,54 +533,63 @@ section > .w > h2 {
    PROJETS
    ========================================================== */
 
-/* Carte du projet principal, avec contour lumineux */
-.phare {
+/* Quatre fiches identiques, deux par ligne sur grand écran */
+.fiches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;  /* espace entre les fiches */
+}
+
+.fiche {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  padding: clamp(14px, 2vw, 22px);
+}
+
+/* Le projet principal garde un contour lumineux */
+.fiche.une {
   border: 1.5px solid transparent;
-  border-radius: 14px;
-  padding: clamp(18px, 4vw, 40px);
   background:
     linear-gradient(var(--surface), var(--surface)) padding-box,
     linear-gradient(130deg, var(--or), var(--bleu) 45%, var(--line) 70%, var(--or)) border-box;
   box-shadow: 0 0 44px -14px color-mix(in srgb, var(--bleu) 55%, transparent);  /* 44px : étendue de la lueur */
 }
 
-/* Captures du projet principal ; 880px : largeur maximale */
-.phare .vues {
-  max-width: 880px;
-  margin: 22px auto 0;
+/* Le texte occupe la place restante : les boutons s'alignent en bas */
+.corps {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-top: 18px;
 }
 
-.phare .vues img {
-  height: auto;
+.corps h3 {
+  margin: 4px 0 0;
 }
 
-.couches {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 22px;
-  margin: 26px 0;
+.corps p {
+  margin: 8px 0 16px;
 }
 
-.couches div {
-  border-top: 3px solid var(--c);
-  padding-top: 12px;
+.corps .btn,
+.corps .bientot {
+  margin: auto 0 0;
 }
 
-.couches strong {
-  color: var(--c);
+.corps .bientot {
+  padding-block: 14px;  /* même hauteur qu'un bouton */
 }
 
-.projet {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);  /* 1.35 : place donnée aux images */
-  gap: 36px;
-  align-items: center;
-  margin-top: 64px;  /* espace entre deux projets */
-}
-
-/* Un projet sur deux place les images à droite */
-.projet:nth-of-type(odd) .vues {
-  order: 2;
+.corps .role-projet {
+  margin: 0;
+  font: 700 .72rem var(--texte);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--accent);
 }
 
 .vues {
@@ -591,6 +600,9 @@ section > .w > h2 {
 .vues img {
   display: block;
   width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
   border: 1px solid var(--line);
   border-radius: 6px;
   box-shadow: 0 30px 60px -30px #000a;
@@ -601,6 +613,7 @@ section > .w > h2 {
 .vues img.tel {
   position: absolute;
   width: 23%;  /* taille du téléphone */
+  aspect-ratio: 1 / 2;
   right: 0;
   bottom: 0;
   border-radius: 16px;
@@ -608,19 +621,8 @@ section > .w > h2 {
 }
 
 /* Lueur au survol ; 40px : étendue, 70% : force */
-.projet:hover .vues img {
+.fiche:hover .vues img {
   box-shadow: 0 0 40px -10px color-mix(in srgb, var(--or) 70%, transparent);
-}
-
-/* Badge « réalisé au début de ma formation » */
-.etat {
-  display: inline-block;
-  font: 500 .75rem var(--code);
-  color: var(--data);
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  padding: 3px 10px;
-  margin-bottom: 12px;
 }
 
 /* Petite mention grise, aussi utilisée dans les compétences */
@@ -630,14 +632,8 @@ section > .w > h2 {
 }
 
 @media (max-width: 760px) {
-  .couches,
-  .projet {
+  .fiches {
     grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
-  }
-
-  .projet:nth-of-type(odd) .vues {
-    order: 0;
   }
 }
 
@@ -685,6 +681,27 @@ section > .w > h2 {
 
 .spots figcaption {
   padding-top: 14px;
+}
+
+/* Sur téléphone, on fait glisser les vidéos avec le doigt */
+@media (max-width: 760px) {
+  .spots.vertical {
+    display: flex;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 14px;
+    margin-inline: -16px;
+    padding-inline: 16px;
+    scroll-padding-inline: 16px;
+    padding-bottom: 8px;
+    scrollbar-width: none;
+  }
+
+  .spots.vertical figure {
+    flex: 0 0 76%;  /* 76% : la vidéo suivante dépasse un peu */
+    scroll-snap-align: start;
+  }
 }
 
 
@@ -779,6 +796,19 @@ section > .w > h2 {
   gap: 22px;
 }
 
+/* Sur téléphone, les six étapes sont visibles sur deux lignes */
+@media (max-width: 760px) {
+  .onglets {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .onglets button {
+    min-width: 0;
+    padding: 12px 2px;
+  }
+}
+
 .deux > div {
   border-left: 2px solid var(--accent);
   padding-left: 16px;
@@ -810,21 +840,46 @@ img.photo {
   text-align: center;
 }
 
+/* Parcours en frise : un fil vertical et un point par étape */
 .parcours {
   list-style: none;
   padding: 0;
-  margin: 22px 0;
+  margin: 26px 0;
 }
 
 .parcours li {
-  display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);  /* 96px : colonne des années */
-  gap: 12px;
-  padding-block: 8px;
-  border-top: 1px solid var(--line);
+  position: relative;
+  padding: 0 0 20px 26px;  /* 20px : espace entre deux étapes */
+}
+
+.parcours li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  width: 11px;   /* taille du point */
+  height: 11px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.parcours li::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 22px;
+  bottom: 0;
+  width: 1px;
+  background: var(--line);
+}
+
+.parcours li:last-child::after {
+  display: none;
 }
 
 .parcours b {
+  display: block;
+  font-size: .85rem;
   color: var(--accent);
 }
 

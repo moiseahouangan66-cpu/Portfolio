@@ -35,8 +35,8 @@ function preparer(lien, mail) {
       document.getElementById('message').focus(); return;
     }
     retour.textContent = '';
-    const texte = encodeURIComponent((anglais ? 'Hello Moïse' : 'Bonjour Moïse') + (champ('nom') ? ', ' + (anglais ? 'this is ' : "c'est ") + champ('nom') : '') + '.\n' + champ('besoin') + '\n' + champ('message'));
-    lien.href = mail ? 'mailto:ahouangansehouegnon@gmail.com?subject=' + encodeURIComponent(champ('besoin')) + '&body=' + texte : 'https://wa.me/2290141535659?text=' + texte;
+    const texte = encodeURIComponent((anglais ? 'Hello Moïse' : 'Bonjour Moïse') + (champ('nom') ? ', ' + (anglais ? 'this is ' : "c'est ") + champ('nom') : '') + '.\n' + (champ('besoin') ? champ('besoin') + '\n' : '') + champ('message'));
+    lien.href = mail ? 'mailto:ahouangansehouegnon@gmail.com?subject=' + encodeURIComponent(champ('besoin') || (anglais ? 'Project enquiry' : 'Demande de projet')) + '&body=' + texte : 'https://wa.me/2290141535659?text=' + texte;
   });
 }
 preparer(document.getElementById('par-wa'), false);

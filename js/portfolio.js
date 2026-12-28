@@ -78,8 +78,9 @@ function majTextes(p) {
   document.getElementById('indice').hidden = p > .04;
 }
 addEventListener('scroll', () => majTextes(avance()), { passive: true });
-// Le bouton WhatsApp flottant apparaît après l'accueil, pour ne pas couvrir ses boutons
-addEventListener('scroll', () => document.querySelector('.wa').hidden = zone.getBoundingClientRect().bottom > innerHeight * .6, { passive: true });
+// Le bouton WhatsApp flottant s'affiche après l'accueil et se retire à partir du contact, pour ne pas répéter le numéro
+addEventListener('scroll', () => document.querySelector('.wa').hidden =
+  zone.getBoundingClientRect().bottom > innerHeight * .6 || document.getElementById('contact').getBoundingClientRect().top < innerHeight * .7, { passive: true });
 
 // Construit l'ordinateur fermé, puis l'ouvre et fait défiler les projets sur son écran
 function lancer3D() {

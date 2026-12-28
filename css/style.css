@@ -1134,3 +1134,11 @@ footer::before {
     transition: none;
   }
 }
+
+/* Contact : le titre puis le formulaire, centrés */
+#contact .w.contact {
+  display: grid;
+  grid-template-columns: minmax(0, 560px);  /* 560px : largeur maximale du formulaire */
+  justify-content: center;
+  gap: 0;
+}

@@ -302,8 +302,21 @@ a.mini {
    TITRES ET MOUVEMENTS DISCRETS
    ========================================================== */
 
-/* Petit repère doré au-dessus des titres de section */
-section > .w > h2::before {
+/* Niveau 1, les titres de section : grands, en dégradé, avec un repère doré */
+main section:not(#accueil) h2 {
+  width: fit-content;
+  font-size: clamp(2.2rem, 5vw, 3.4rem);  /* taille des grands titres */
+  line-height: 1.12;
+  letter-spacing: -.015em;
+  margin-bottom: 30px;  /* air sous le titre */
+  padding-bottom: .06em;
+  background: linear-gradient(100deg, var(--fg) 25%, var(--or) 85%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+main section:not(#accueil) h2::before {
   content: "";
   display: block;
   width: 36px;   /* longueur du repère */
@@ -313,10 +326,26 @@ section > .w > h2::before {
   margin-bottom: 16px;
 }
 
-section > .w > h2 {
-  margin-bottom: 32px;  /* air sous le titre */
-  letter-spacing: -.01em;
+/* Niveau 2, les noms des projets et des vidéos : plus petits, d'une seule couleur */
+.corps h3,
+.spots h3 {
+  font-size: 1.2rem;  /* taille des sous-titres */
+  margin: 4px 0 0;
 }
+
+/* Niveau 3, la petite mention dorée au-dessus d'un nom */
+.corps .role-projet {
+  margin: 0;
+  font: 700 .72rem var(--texte);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.spots figcaption p {
+  margin-top: 8px;
+}
+
 
 /* Apparition au défilement : .6s et 18px règlent sa douceur */
 .apparait {
@@ -567,10 +596,6 @@ section > .w > h2 {
   padding-top: 18px;
 }
 
-.corps h3 {
-  margin: 4px 0 0;
-}
-
 .corps p {
   margin: 8px 0 16px;
 }
@@ -582,14 +607,6 @@ section > .w > h2 {
 
 .corps .bientot {
   padding-block: 14px;  /* même hauteur qu'un bouton */
-}
-
-.corps .role-projet {
-  margin: 0;
-  font: 700 .72rem var(--texte);
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: var(--accent);
 }
 
 .vues {

@@ -129,7 +129,12 @@ function lancer3D() {
       x += w + .033;
     });
   });
-  plaque(1.15, .68, .004, .06, new THREE.MeshStandardMaterial({ color: 0x8d929b, metalness: .5, roughness: .62 }), 0, .06, .66, clavier).rotation.x = -Math.PI / 2; // pavé tactile
+  // Pavé tactile : dessiné à ras du socle, avec un fin sillon autour
+  const tc = document.createElement('canvas'); tc.width = 512; tc.height = 300; const tg = tc.getContext('2d');
+  tg.beginPath(); tg.moveTo(28, 4); tg.arcTo(508, 4, 508, 296, 24); tg.arcTo(508, 296, 4, 296, 24); tg.arcTo(4, 296, 4, 4, 24); tg.arcTo(4, 4, 508, 4, 24); tg.closePath();
+  tg.fillStyle = 'rgba(0,0,0,.07)'; tg.fill(); tg.lineWidth = 4; tg.strokeStyle = 'rgba(0,0,0,.42)'; tg.stroke();
+  const pave = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .64), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(tc), transparent: true, depthWrite: false }));
+  pave.rotation.x = -Math.PI / 2; pave.position.set(0, .0585, .63); clavier.add(pave);
   const charniere = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, 2.7, 24), noir); charniere.rotation.z = Math.PI / 2; charniere.position.set(0, .05, -1.14); pc.add(charniere);
   // Ombre douce sous l'ordinateur
   const oc = document.createElement('canvas'); oc.width = oc.height = 256; const og = oc.getContext('2d');
@@ -195,7 +200,7 @@ function lancer3D() {
     // Vue de l'écran : à droite du texte sur grand écran (58% de la largeur), sur 89% de la largeur sur téléphone
     const d = Math.max(3.14 / (2 * TAN * cam.aspect * (large ? .58 : .89)), 1.96 / (2 * TAN * .62)) * (1 + sortie * .45);
     const haut = 2 * d * TAN;
-    const milieuX = large ? .68 : .5, milieuY = large ? .48 : .4;     // place du centre de l'écran
+    const milieuX = large ? .68 : .5, milieuY = large ? .48 : Math.max(.3, .4 - Math.max(0, 760 - h) * .0009);   // centre de l'écran, plus haut sur les petits téléphones
     const viseX = -(milieuX - .5) * haut * cam.aspect, viseY = ECRAN.y - (.5 - milieuY) * haut;
     cam.position.set(viseX * proche, mele(mele(5.2, 3.1, tourne), viseY, proche), mele(recul, ECRAN.z + d, proche));
     cam.lookAt(viseX * proche, mele(.95, viseY, proche), mele(0, ECRAN.z, proche));
